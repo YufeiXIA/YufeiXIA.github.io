@@ -3,6 +3,7 @@ const $ = (q, root = document) => root.querySelector(q);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const NS = 'http://www.w3.org/2000/svg';
 const HOT = '#e8452f', BLUE = '#6775c4';
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const random = n => () => ((n = (n * 16807) % 2147483647) / 2147483647);
 
 // ---------- Footprints, drawn heading up, about 40 units long ----------
@@ -76,9 +77,45 @@ const foxes = {
   sleep: `<path d="${sleeper}" fill="#d9603a"/><path d="M-52-6C-46 6 30 4 50-2C30-16-16-22-52-6Z" fill="#a8432c"/><path d="M50-2C40 2 26 3 14 3C20-6 32-12 44-10Z" fill="#fff4e6"/><path d="M42-23q5 3 9 0" stroke="#20244f" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M38-44L40-36L43-38Z" fill="#20244f"/>`,
 };
 
+// ---------- Cranes in flight ----------
+// A wing is a bending strip. "up" is the angle of the arm, "tip" that of the hand, which follows later,
+// and "fold" draws the hand in on the way up. side: 1 for the wing near us, -1 for the far one.
+function wing(side, up, tip, fold) {
+  const N = 12, L = 82, line = [[0, 0]];
+  for (let i = 0; i < N; i++) {
+    const s = (i + .5) / N, a = up + (tip - up) * s ** 1.4, d = L / N * (1 - fold * .34 * s), [x, y] = line[i];
+    line.push([x + (side * .2 * Math.cos(a) - (.1 + .55 * fold) * s) * d, y + (side * .54 * Math.cos(a) - Math.sin(a)) * d]);
+  }
+  const at = (s, c) => { const i = Math.min(N - 1, Math.floor(s * N)), t = s * N - i, p = line[i], q = line[i + 1]; return `${(p[0] + (q[0] - p[0]) * t + c - 2).toFixed(1)} ${(p[1] + (q[1] - p[1]) * t - 5 - c * .08).toFixed(1)}`; };
+  const run = (from, to, c) => Array.from({ length: 9 }, (_, i) => { const t = i / 8, s = from + (to - from) * t; return at(s, c(s)); });
+  const front = s => 13 + 3 * Math.sin(s * 3.1) - 13 * s ** 2.2, back = s => -13 - 9 * Math.sin(Math.min(1, s * 1.5) * 1.57);
+  const feathers = [[1, -1], [.9, -4], [.99, -8], [.84, -9], [.94, -14], [.76, -13], [.86, -19], [.67, -17], [.76, -23], [.57, -19], [.66, -26], [.46, -20]].map(p => at(...p));
+  return [`M${[...run(.4, 1, front), ...feathers].join('L')}Z`, `M${[...run(0, .6, front), at(.63, 4), at(.6, -3), at(.62, -9), at(.55, -14), ...run(.5, 0, back)].join('L')}Z`];
+}
+const birdBody = `<path fill="#20244f"/><path fill="#f6cdbb"/><path d="M-26 1L-68 5M-26 4L-66 9" stroke="#20244f" stroke-width="2.2" stroke-linecap="round"/><g><path d="M20-8C38-11 48-14 57-16C62-17 65-14 63-11C48-5 36 0 22 5Z" fill="#20244f"/><path d="M63-15.500L79-12L63-11Z" fill="#c58a4a"/><path d="M54-15.500C57-19 63-18.5 64-14.500Z" fill="#e8452f"/></g><path d="M-38 5C-26-7-8-12 10-10C20-9 27-9 33-10C31-4 28 1 22 5C6 12-18 11-38 5Z" fill="#ffeedd"/><path fill="#20244f"/><path fill="#fffaf0"/>`;
+const flock = { birds: [], clouds: [], first: 0 }, still = matchMedia('(prefers-reduced-motion:reduce)');
+// Everything that moves in the sky at time t, in seconds.
+function fly(t) {
+  for (const { g, x, y, z, n } of flock.birds) {
+    // A few strokes, then a glide. Each bird keeps its own time.
+    const v = t * (1 + n * .045) + n * 2.3, go = clamp(.5 + 1.7 * Math.sin(v * .42 + .6), 0, 1), beat = go * go * (3 - 2 * go);
+    const p = v * 3.9, stroke = p + .35 * Math.sin(p), lift = Math.sin(stroke);
+    const up = .16 + beat * (.12 + .7 * lift), tip = .02 + beat * (.12 + 1.050 * Math.sin(stroke - .95)), fold = .16 + beat * .62 * Math.max(0, Math.cos(stroke - .2));
+    const near = wing(1, up, tip, fold), far = wing(-1, up, tip, fold), k = g.children[0].children;
+    [far[0], far[1]].forEach((d, i) => k[i].setAttribute('d', d)); [near[0], near[1]].forEach((d, i) => k[5 + i].setAttribute('d', d));
+    k[2].setAttribute('transform', `rotate(${(beat * 3 * Math.sin(stroke - 1.2) - 2).toFixed(2)} -26 2)`); k[3].setAttribute('transform', `rotate(${(-beat * 2.6 * Math.sin(stroke + .5)).toFixed(2)} 18 -3)`);
+    const come = still.matches || !flock.first ? 1 : clamp((t - n * .35) / 5.5, 0, 1), left = (1 - come) ** 3;
+    const dx = Math.min(13, z * 14) * Math.sin(v * .23 + n) - left * 150, dy = 7 * Math.sin(v * .31 + n * 2) + beat * z * 4.5 * Math.sin(stroke + .35) + left * 60;
+    g.setAttribute('transform', `translate(${(x + dx).toFixed(2)} ${(y + dy).toFixed(2)}) scale(${z})`); g.setAttribute('opacity', Math.min(1, come * 3).toFixed(2));
+    g.children[0].setAttribute('transform', `rotate(${(-6 + beat * 1.8 * Math.cos(stroke) + 1.5 * Math.sin(v * .31)).toFixed(2)})`);
+  }
+  // Clouds slip back slowly, so the birds get somewhere.
+  for (const { g, x, w, W } of flock.clouds) { const span = W + 2 * w; g.setAttribute('transform', `translate(${((((x + w - t * 3.5) % span) + span) % span - w - x).toFixed(1)} 0)`); }
+}
+
 function scene(host, pal, trails, animate) {
-  const svg = $('svg', host), W = host.clientWidth, H = host.clientHeight, phone = W <= 760, id = 's' + scenes++;
-  const a = $('.words', host), hy = pal.stars ? a.offsetTop + a.offsetHeight + 190 : H * (pal.horizon - (phone ? .03 : 0)), deep = H - hy, big = phone ? 1.15 : 1.75;
+  const svg = $('svg:not(.sky)', host), W = host.clientWidth, H = host.clientHeight, phone = W <= 760, id = 's' + scenes++;
+  const a = $('.words', host), hy = pal.stars ? a.offsetTop + a.offsetHeight + 190 : Math.max(H * (pal.horizon - (phone ? .03 : 0)), a.offsetTop + a.offsetHeight + (phone ? 84 : 110)), deep = H - hy, big = phone ? 1.15 : 1.75;
   // Ground: u runs across (-1 to 1 at the near edge), d runs away from us (0 near, 1 far).
   const at = (u, d) => { const k = 1 / (1 + d * 7); return [W / 2 + u * W / 2 * (.16 + .84 * k), hy + deep * (k - .125) / .875 * 1.02, k]; };
   const r = random(11), f1 = v => v.toFixed(1), sum = p => p.map(q => q.map(f1).join(' ')).join('L');
@@ -103,15 +140,23 @@ function scene(host, pal, trails, animate) {
   const tall = pal.stars ? deep * 1.9 : H;
 
   const box = host.getBoundingClientRect(), busy = [...a.children].map(e => e.getBoundingClientRect());
-  let pines = '', stars = '', glints = '', shadows = '', near = '', clouds = '';
+  let pines = '', stars = '', glints = '', shadows = '', near = '', clouds = '', birds = [];
   for (let i = 0; i < W / 6; i++) {
     const x = r() * W, thick = .5 + .5 * Math.sin(x / W * 21 + 1) * Math.sin(x / W * 8), h = (14 + r() * 26) * (.4 + Math.abs(x - sx) / W * 1.5) * (.6 + thick * .8) * (phone ? .8 : 1);
     pines += pine(x, hy + 4 + r() * 6, h, pal.pines[r() < .5 ? 0 : 1]);
   }
   if (pal.stars) for (let i = 0; i < W / 11; i++) { const y = r() * r(), x = r() * W, size = .6 + r() * 1.3; if (busy.some(b => x > b.left - box.left - 12 && x < b.right - box.left + 12 && y * hy > b.top - box.top - 12 && y * hy < b.bottom - box.top + 12)) continue; stars += `<circle cx="${x}" cy="${y * hy}" r="${size}" opacity="${(.9 - y).toFixed(2)}"/>`; }
-  else for (const [cx, cy, cw] of [[.2, 1.5, .22], [-.2, .7, .16], [.3, .3, .13], [-.04, 2.2, .11]]) {
-    const x = sx + cx * W - cw * W / 2, y = sy - cy * sr, w = cw * W * (phone ? 1.6 : 1), h = w * .05;
-    clouds += `M${f1(x)} ${f1(y)}q${f1(w * .2)} ${f1(-h)} ${f1(w * .42)} ${f1(-h * .7)}t${f1(w * .58)} ${f1(h * .7)}q${f1(-w * .5)} ${f1(h * .9)} ${f1(-w)} 0z`;
+  else {
+    // Clouds are stacks of rounded bars: [across, up from the horizon, length] in shares of the sky.
+    for (const [cx, cy, cw] of phone ? [[.98, .5, .3], [.12, .3, .26]] : [[.93, .8, .2], [.585, .5, .15], [.98, .47, .13], [.37, .36, .14], [.6, .93, .1]]) {
+      const w = cw * W, q = clamp(w * .06, 8, 15), x = cx * W - w / 2, y = hy * (1 - cy); let bars = '';
+      for (const [dx, len, n] of [[.3, .42, 0], [.08, .8, 1], [-.12, .7, 2], [.34, .5, 3]]) bars += `M${f1(x + dx * w)} ${f1(y + n * q)}h${f1(len * w)}a${f1(q / 2)} ${f1(q / 2)} 0 0 1 0 ${f1(q)}h${f1(-len * w)}a${f1(q / 2)} ${f1(q / 2)} 0 0 1 0 ${f1(-q)}z`;
+      clouds += `<path class="cloud" d="${bars}" data-at="${f1(x)} ${f1(w)}"/>`;
+    }
+    // A small flock heading for the sun: [across, down, size]. Beside the name on a phone, under the text on a tall tablet.
+    const few = phone || W < 1100 && H < 900, slim = W < 1100, top = few ? a.offsetTop : slim ? a.offsetTop + a.offsetHeight : 0, room = few ? 100 : hy - top;
+    const from = slim ? 0 : Math.max(W * .5, a.offsetLeft + 680), span = slim ? W : Math.max(W * .8 - from, 335);
+    birds = (few ? [[.73, .36, .5], [.88, .66, .28]] : slim ? [[.42, .22, 1], [.27, .16, .6], [.3, .38, .5], [.56, .1, .42]] : [[.37, .27, 1.15], [0, .2, .7], [.07, .45, .62], [.73, .15, .5], [.97, .3, .4]]).map(([x, y, z], n) => ({ n, x: from + x * span, y: top + y * room, z: z * (few ? (phone ? 1 : 1.4) : clamp(W / 1440, .8, 1.3)) }));
   }
   // Glints on the snow, thickest under the light.
   for (let i = 0; i < (phone ? 40 : 90); i++) {
@@ -160,15 +205,37 @@ function scene(host, pal, trails, animate) {
 
   const glow = (n, o, c = pal.glow) => `<radialGradient id="${id + n}"><stop stop-color="${c}" stop-opacity="${o}"/><stop offset=".35" stop-color="${c}" stop-opacity="${o * .5}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  svg.innerHTML = `<defs>${grad('sky', pal.sky, [0, .6, 1])}${grad('snow', pal.snow, [0, .3, 1])}${grad('haze', [pal.haze, pal.haze])}${glow('halo', pal.stars ? .5 : .95)}${glow('pool', pal.stars ? .5 : .85, pal.pool)}${rolls.map(v => v[0]).join('')}</defs>
+  const back = `<defs>${grad('sky', pal.sky, [0, .6, 1])}${grad('snow', pal.snow, [0, .3, 1])}${grad('haze', [pal.haze, pal.haze])}${glow('halo', pal.stars ? .5 : .95)}${glow('pool', pal.stars ? .5 : .85, pal.pool)}${rolls.map(v => v[0]).join('')}</defs>
     <rect width="${W}" height="${hy + 20}" fill="url(#${id}sky)"/><g fill="#fff">${stars}</g>
-    <circle cx="${sx}" cy="${sy}" r="${sr * (pal.stars ? 3.6 : 5)}" fill="url(#${id}halo)"/><circle cx="${sx}" cy="${sy}" r="${sr}" fill="${pal.orb}"/><path d="${clouds}" fill="${pal.cloud}" opacity=".8"/>
-    ${range(tall * (phone ? .17 : .22), phone ? 3 : 5, 41, pal.far)}${range(tall * .1, phone ? 5 : 9, 23, pal.mid)}
+    <circle cx="${sx}" cy="${sy}" r="${sr * (pal.stars ? 3.6 : 5)}" fill="url(#${id}halo)"/><circle cx="${sx}" cy="${sy}" r="${sr}" fill="${pal.orb}"/>`, air = `<g fill="${pal.cloud}" opacity=".62">${clouds}</g><g>${birds.map(() => `<g class="crane"><g>${birdBody}</g></g>`).join('')}</g>`;
+  // By day the moving sky lies between two still pictures, so only it is redrawn.
+  const layers = [...host.querySelectorAll('.sky')];
+  layers.forEach((l, i) => { l.setAttribute('viewBox', `0 0 ${W} ${H}`); l.innerHTML = [back, air][i]; });
+  svg.innerHTML = `${layers.length ? '' : back + air}${range(tall * (phone ? .17 : .22), phone ? 3 : 5, 41, pal.far)}${range(tall * .1, phone ? 5 : 9, 23, pal.mid)}
     <rect y="${hy - tall * .1}" width="${W}" height="${tall * .1 + 8}" fill="url(#${id}haze)" opacity=".75"/>
     <path d="M0 ${hy + 3}H${W}V${H}H0Z" fill="url(#${id}snow)"/>${pines}
     ${rolls.map(v => v[1]).join('')}<ellipse cx="${sx}" cy="${hy + 6}" rx="${W * (phone ? .5 : .3)}" ry="${deep * .85}" fill="url(#${id}pool)" clip-path="inset(50% 0 0 0)"/>
     <g fill="${pal.shadow}" opacity=".5">${shadows}</g><path d="${glints}" fill="#fff"/>${near}<g class="boots"></g>${paths}`;
+  if (birds.length) {
+    flock.birds = [...host.querySelectorAll('.crane')].map((g, i) => ({ g, ...birds[i] }));
+    flock.clouds = [...host.querySelectorAll('.cloud')].map(g => { const [x, w] = g.dataset.at.split(' ').map(Number); return { g, x, w, W }; });
+    fly(flock.now || 0);
+  }
   host.view = { hy, deep, pal };
+}
+
+// The sky moves only while it is on screen, at 30 pictures a second at most.
+function air(host) {
+  let on = false, last = 0;
+  const tick = now => {
+    if (!on) return;
+    requestAnimationFrame(tick);
+    if (now - last < 30) return;
+    flock.now = (flock.now || 0) + Math.min(.1, (now - last) / 1000); last = now; fly(flock.now);
+  };
+  const set = v => { const go = v && !still.matches; if (go && !on) { on = true; last = performance.now(); requestAnimationFrame(tick); } else on = go; };
+  if (still.matches) return;
+  flock.first = 1; new IntersectionObserver(e => set(e[e.length - 1].isIntersecting)).observe($('.words', host));
 }
 
 // Visitors leave tracks too (mouse only, so touch scrolling stays clean).
@@ -211,13 +278,20 @@ document.addEventListener('click', e => {
 
 // ---------- Software ----------
 $('.tools').innerHTML = SOFTWARE.map(t => `<div class="tool"><a href="${esc(t.link)}">${t.image ? `<picture>${t.still ? `<source media="(prefers-reduced-motion:reduce)" srcset="${esc(t.still)}">` : ''}<img src="${esc(t.image)}" alt="${esc(t.alt || '')}" loading="lazy"></picture>` : ''}<h3>${esc(t.name)}</h3><p>${esc(t.line)}</p></a>${t.credit ? `<a class="credit" href="${esc(t.credit.link)}">${esc(t.credit.text)}</a>` : ''}</div>`).join('');
+// Small marks on a 24 by 24 grid.
+const icons = {
+  scholar: '<path d="M5.2 13.8L0 9.5 12 0l12 9.5-5.2 4.300A7.5 7.5 0 0 0 12 9.500a7.5 7.5 0 0 0-6.8 4.300zM12 10.500a6.750 6.750 0 1 0 0 13.5 6.750 6.750 0 0 0 0-13.500z"/>',
+  github: '<path transform="scale(1.5)" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>',
+  email: '<path d="M2.5 4h19A2.5 2.5 0 0 1 23.8 5.600L12 13.4.2 5.600A2.5 2.5 0 0 1 2.5 4zM0 8.200l12 7.9 12-7.900v9.300a2.5 2.5 0 0 1-2.5 2.500h-19A2.5 2.5 0 0 1 0 17.500z"/>',
+};
+$('#top .links').innerHTML = [['scholar', 'Google Scholar', ME.scholar], ['github', 'GitHub', ME.github], ['email', 'Email', 'mailto:' + ME.emails[0]]].map(([i, n, u]) => `<a href="${esc(u)}"><svg viewBox="0 0 24 24" aria-hidden="true">${icons[i]}</svg>${n}</a>`).join('');
 $('.bio').insertAdjacentHTML('beforeend', ME.about.map(t => `<p>${esc(t)}</p>`).join('') + `<p class="links">${ME.emails.map(m => `<a href="mailto:${esc(m)}">${esc(m)}</a>`).join('')}</p>`);
 $('.path ol').innerHTML = ME.path.map(p => `<li><span>${esc(p.when)}</span><b>${esc(p.where)}</b>${esc(p.what)}</li>`).join('');
 
 // ---------- Trails that double as navigation ----------
 const fox = d => -.62 + .55 * d + .1 * Math.sin(d * 9), hare = d => .1 - .15 * Math.sin(d * 5) + .35 * d;
 const crane = (d, phone) => (phone ? 1.08 : .78) - (phone ? 1.4 : .9) * d + .12 * Math.sin(d * 8 + 1);
-const spots = [{ label: { at: .1, left: 1 }, phone: { at: .13, left: 1 } }, { label: { at: .07 }, phone: { at: .06 } }, { label: { at: .17, up: 26 }, phone: { at: .2, up: 14 } }];
+const spots = [{ label: { at: .1, left: 1 }, phone: { at: .13, left: 1 } }, { label: { at: .07 }, phone: { at: .045 } }, { label: { at: .17, up: 26 }, phone: { at: .2, up: 14 } }];
 const top3 = [
   { kind: 'fox', fox: 'sit', go: 'Papers', who: 'fox', href: '#papers', u: fox, ...spots[0] },
   { kind: 'hare', go: 'Software', who: 'hare', href: '#software', u: hare, ...spots[1] },
@@ -245,6 +319,9 @@ function draw(first) {
   for (let i = 0; i < W / 13; i++) p += pine(r() * W, H + 4, H * (.35 + r() * .62), '#232c5e');
   t.setAttribute('viewBox', `0 0 ${W} ${H}`); t.innerHTML = p;
 }
+air($('#top'));
+// A finished fade would still cost time on every frame, so drop it.
+addEventListener('animationend', e => e.target.classList.remove('step'));
 Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 600))]).then(() => draw(true)); boots($('#top')); boots($('#about'));
 let wait, width = innerWidth;
 addEventListener('resize', () => { clearTimeout(wait); wait = setTimeout(() => { if (innerWidth !== width || innerWidth > 760) { width = innerWidth; draw(false); } }, 120); });
