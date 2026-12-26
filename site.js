@@ -52,6 +52,20 @@ const night = {
   tree: ['#12173a', '#1c2352', '#7580c8', '#cdbff0'], snow: ['#b5b0e6', '#868dd0', '#5c67b3'], drift: '#4b57a5', crest: '#d6d6fb', shadow: '#39448f',
   ink: '#3a4390', deep: '#262e6e', rim: '#b9bff0', horizon: .62, stars: true,
 };
+// Small marks on a 24 by 24 grid.
+const icons = {
+  scholar: '<path d="M5.2 13.8L0 9.5 12 0l12 9.5-5.2 4.300A7.5 7.5 0 0 0 12 9.500a7.5 7.5 0 0 0-6.8 4.300zM12 10.500a6.750 6.750 0 1 0 0 13.5 6.750 6.750 0 0 0 0-13.500z"/>',
+  github: '<path transform="scale(1.5)" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>',
+  email: '<path d="M2.5 4h19A2.5 2.5 0 0 1 23.8 5.600L12 13.4.2 5.600A2.5 2.5 0 0 1 2.5 4zM0 8.200l12 7.9 12-7.900v9.300a2.5 2.5 0 0 1-2.5 2.500h-19A2.5 2.5 0 0 1 0 17.500z"/>',
+};
+// The three animals, and a sun, on a 40 by 40 grid.
+const badges = {
+  fox: '<path d="M4 4L15 11.5Q20 10 25 11.5L36 4Q38 17 33 25L20 37 7 25Q2 17 4 4Z" fill="#ee6a35"/><path d="M4.3 18.500Q13 19 17 28L20 37 7 25Q4.8 22 4.3 18.500ZM35.7 18.500Q27 19 23 28L20 37 33 25Q35.2 22 35.7 18.500Z" fill="#fff4e6"/><path d="M6.5 8.200L12 12.200Q8.5 14 7.2 17Q6.2 12.5 6.5 8.200ZM33.5 8.200L28 12.200Q31.5 14 32.8 17Q33.8 12.5 33.5 8.200ZM17 33.200Q20 31.5 23 33.200L20 37.500Z" fill="#20244f"/><circle cx="13.5" cy="20.5" r="1.9" fill="#20244f"/><circle cx="26.5" cy="20.5" r="1.9" fill="#20244f"/>',
+  hare: '<path d="M16.5 20C10 14 9 5 12 1.500C17 2.5 19.5 11 19.5 18ZM23.5 20C30 14 31 5 28 1.500C23 2.5 20.5 11 20.5 18Z" fill="#b98a6a"/><path d="M16.5 17C12.8 12 12 7 13 4.500C16 7 17.5 12 17.8 17ZM23.5 17C27.2 12 28 7 27 4.500C24 7 22.5 12 22.2 17Z" fill="#ffc7b4"/><path d="M20 15.500C28 15.5 32 21 31.5 27C31 33.5 26 38 20 38S9 33.5 8.5 27C8 21 12 15.5 20 15.500Z" fill="#cfa17e"/><path d="M20 28C24.5 28 27 30.5 26.5 33.500C25.5 36.5 23 38 20 38S14.5 36.5 13.5 33.500C13 30.5 15.5 28 20 28Z" fill="#fff4e6"/><circle cx="13.8" cy="25" r="2" fill="#20244f"/><circle cx="26.2" cy="25" r="2" fill="#20244f"/><path d="M17.8 29.500Q20 28.5 22.2 29.500L20 32Z" fill="#e8452f"/>',
+  crane: '<path d="M3 39C5 30 12 27.5 20 29C26 30 30 34 31 39Z" fill="#fffaf0"/><path d="M15 34C23 30 13 23 16.5 13" fill="none" stroke="#fffaf0" stroke-width="8" stroke-linecap="round"/><path d="M18.5 33C25 28 16.5 22 19 13" fill="none" stroke="#20244f" stroke-width="5.5" stroke-linecap="round"/><path d="M13 12C12.5 6 17 3.5 21 4C25.5 4.5 27.5 8 26.5 11.500C25.5 15 22 16.5 18.5 16C15.5 15.6 13.3 14.5 13 12Z" fill="#20244f"/><path d="M13 13C12.5 9 14.5 8 17 9.500C18.5 11 17 14 16.5 17L13.5 18Z" fill="#fffaf0"/><path d="M26 7.500L39 12.5 26 13Z" fill="#c58a4a"/><path d="M14.5 6.500C16.5 1.5 25 1.5 26.5 8C23 5.8 18.5 5.5 14.5 6.500Z" fill="#e8452f"/><circle cx="22.5" cy="9.5" r="1.4" fill="#fffaf0"/>',
+  sun: '<circle cx="20" cy="20" r="8.5" fill="#ffc19a"/><path d="M20 2v6M20 32v6M2 20h6M32 20h6M7.3 7.300l4.2 4.200M28.5 28.500l4.2 4.200M32.7 7.300l-4.2 4.200M11.5 28.500l-4.2 4.2" stroke="#ffc19a" stroke-width="3" stroke-linecap="round"/>',
+};
+const mark = n => badges[n] || `<g transform="translate(4 4) scale(1.33)" fill="#fff">${icons[n]}</g>`;
 let scenes = 0;
 const pine = (x, y, h, fill) => `<path fill="${fill}" d="M${x.toFixed(1)} ${(y - h).toFixed(1)}l${h * .13} ${h * .34}h${-h * .05}l${h * .12} ${h * .3}h${-h * .06}l${h * .13} ${h * .36}h${-h * .54}l${h * .13} ${-h * .36}h${-h * .06}l${h * .12} ${-h * .3}h${-h * .05}z"/>`;
 // A near pine, 100 units tall, standing on 0,0. sun: 1 when the light comes from the right, -1 from the left.
@@ -156,7 +170,7 @@ function scene(host, pal, trails, animate) {
     // A small flock heading for the sun: [across, down, size]. Beside the name on a phone, under the text on a tall tablet.
     const few = phone || W < 1100 && H < 900, slim = W < 1100, top = few ? a.offsetTop : slim ? a.offsetTop + a.offsetHeight : 0, room = few ? 100 : hy - top;
     const from = slim ? 0 : Math.max(W * .5, a.offsetLeft + 680), span = slim ? W : Math.max(W * .8 - from, 335);
-    birds = (few ? [[.73, .36, .5], [.88, .66, .28]] : slim ? [[.42, .22, 1], [.27, .16, .6], [.3, .38, .5], [.56, .1, .42]] : [[.37, .27, 1.15], [0, .2, .7], [.07, .45, .62], [.73, .15, .5], [.97, .3, .4]]).map(([x, y, z], n) => ({ n, x: from + x * span, y: top + y * room, z: z * (few ? (phone ? 1 : 1.4) : clamp(W / 1440, .8, 1.3)) }));
+    birds = (few ? [[.73, .36, .5], [.88, .66, .28]] : slim ? [[.42, .22, 1], [.27, .16, .6], [.13, .28, .5], [.56, .1, .42]] : [[.37, .27, 1.15], [0, .2, .7], [.07, .45, .62], [.73, .15, .5], [.97, .3, .4]]).map(([x, y, z], n) => ({ n, x: from + x * span, y: top + y * room, z: z * (few ? (phone ? 1 : 1.4) : clamp(W / 1440, .8, 1.3)) }));
   }
   // Glints on the snow, thickest under the light.
   for (let i = 0; i < (phone ? 40 : 90); i++) {
@@ -199,8 +213,10 @@ function scene(host, pal, trails, animate) {
       steps = `<g${animate ? ' class="step" style="animation-delay:1.8s"' : ''}><g transform="translate(${f1(x)} ${f1(y)}) scale(${h / 100})">${foxes[t.fox]}</g></g>` + steps;
     }
     const l = phone ? t.phone : t.label, [x, y, k] = at(t.u(l.at, phone), l.at), w = t.go.length * (phone ? 9.6 : 11);
-    const tx = l.left ? x - (phone ? 32 : 74) * k - 14 - w : x + (phone ? 30 : 52) * k + 14, ty = y - (l.up || 0);
-    paths += `<a class="trail" href="${esc(t.href)}">${steps}<rect x="${tx - 8}" y="${ty - 26}" width="${w + 16}" height="52" fill="transparent"/><text class="go" x="${tx}" y="${ty}">${t.go}</text><text class="who" x="${tx}" y="${ty + 19}">${t.who}</text></a>`;
+    // The mark stands left of the label, or on top of it where a phone has no room beside it.
+    const m = phone ? 30 : 40, tx = (l.left ? x - (phone ? 32 : 74) * k - 14 - w : x + (phone ? 30 : 52) * k + 14 + (phone ? 0 : m + 10)), ty = y - (l.up || 0);
+    const mx = phone ? tx - 2 : tx - m - 10, my = phone ? ty - 22 - m : ty - 18, x0 = Math.min(mx, tx) - 8, y0 = Math.min(my, ty - 26);
+    paths += `<a class="trail" href="${esc(t.href)}">${steps}<rect x="${x0}" y="${y0}" width="${tx + w + 8 - x0}" height="${ty + 26 - y0}" fill="transparent"/><g class="mark" transform="translate(${f1(mx)} ${f1(my)}) scale(${m / 40})">${mark(t.mark)}</g><text class="go" x="${tx}" y="${ty}">${t.go}</text><text class="who" x="${tx}" y="${ty + 19}">${t.who}</text></a>`;
   }
 
   const glow = (n, o, c = pal.glow) => `<radialGradient id="${id + n}"><stop stop-color="${c}" stop-opacity="${o}"/><stop offset=".35" stop-color="${c}" stop-opacity="${o * .5}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
@@ -278,12 +294,6 @@ document.addEventListener('click', e => {
 
 // ---------- Software ----------
 $('.tools').innerHTML = SOFTWARE.map(t => `<div class="tool"><a href="${esc(t.link)}">${t.image ? `<picture>${t.still ? `<source media="(prefers-reduced-motion:reduce)" srcset="${esc(t.still)}">` : ''}<img src="${esc(t.image)}" alt="${esc(t.alt || '')}" loading="lazy"></picture>` : ''}<h3>${esc(t.name)}</h3><p>${esc(t.line)}</p></a>${t.credit ? `<a class="credit" href="${esc(t.credit.link)}">${esc(t.credit.text)}</a>` : ''}</div>`).join('');
-// Small marks on a 24 by 24 grid.
-const icons = {
-  scholar: '<path d="M5.2 13.8L0 9.5 12 0l12 9.5-5.2 4.300A7.5 7.5 0 0 0 12 9.500a7.5 7.5 0 0 0-6.8 4.300zM12 10.500a6.750 6.750 0 1 0 0 13.5 6.750 6.750 0 0 0 0-13.500z"/>',
-  github: '<path transform="scale(1.5)" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>',
-  email: '<path d="M2.5 4h19A2.5 2.5 0 0 1 23.8 5.600L12 13.4.2 5.600A2.5 2.5 0 0 1 2.5 4zM0 8.200l12 7.9 12-7.900v9.300a2.5 2.5 0 0 1-2.5 2.500h-19A2.5 2.5 0 0 1 0 17.500z"/>',
-};
 $('#top .links').innerHTML = [['scholar', 'Google Scholar', ME.scholar], ['github', 'GitHub', ME.github], ['email', 'Email', 'mailto:' + ME.emails[0]]].map(([i, n, u]) => `<a href="${esc(u)}"><svg viewBox="0 0 24 24" aria-hidden="true">${icons[i]}</svg>${n}</a>`).join('');
 $('.bio').insertAdjacentHTML('beforeend', ME.about.map(t => `<p>${esc(t)}</p>`).join('') + `<p class="links">${ME.emails.map(m => `<a href="mailto:${esc(m)}">${esc(m)}</a>`).join('')}</p>`);
 $('.path ol').innerHTML = ME.path.map(p => `<li><span>${esc(p.when)}</span><b>${esc(p.where)}</b>${esc(p.what)}</li>`).join('');
@@ -293,16 +303,17 @@ const fox = d => -.62 + .55 * d + .1 * Math.sin(d * 9), hare = d => .1 - .15 * M
 const crane = (d, phone) => (phone ? 1.08 : .78) - (phone ? 1.4 : .9) * d + .12 * Math.sin(d * 8 + 1);
 const spots = [{ label: { at: .1, left: 1 }, phone: { at: .13, left: 1 } }, { label: { at: .07 }, phone: { at: .045 } }, { label: { at: .17, up: 26 }, phone: { at: .2, up: 14 } }];
 const top3 = [
-  { kind: 'fox', fox: 'sit', go: 'Papers', who: 'fox', href: '#papers', u: fox, ...spots[0] },
-  { kind: 'hare', go: 'Software', who: 'hare', href: '#software', u: hare, ...spots[1] },
-  { kind: 'crane', go: 'About', who: 'crane', href: '#about', u: crane, ...spots[2] },
+  { kind: 'fox', fox: 'sit', go: 'Papers', mark: 'fox', who: 'fox', href: '#papers', u: fox, ...spots[0] },
+  { kind: 'hare', go: 'Software', mark: 'hare', who: 'hare', href: '#software', u: hare, ...spots[1] },
+  { kind: 'crane', go: 'About', mark: 'crane', who: 'crane', href: '#about', u: crane, ...spots[2] },
 ];
 const end3 = [
-  { kind: 'fox', fox: 'sleep', go: 'Scholar', who: 'my papers', href: ME.scholar, u: fox, ...spots[0] },
-  { kind: 'hare', go: 'GitHub', who: 'my code', href: ME.github, u: hare, ...spots[1] },
-  { kind: 'crane', go: 'Sunrise', who: 'to the top', href: '#top', u: crane, ...spots[2] },
+  { kind: 'fox', fox: 'sleep', go: 'Scholar', mark: 'scholar', who: 'my papers', href: ME.scholar, u: fox, ...spots[0] },
+  { kind: 'hare', go: 'GitHub', mark: 'github', who: 'my code', href: ME.github, u: hare, ...spots[1] },
+  { kind: 'crane', go: 'Sunrise', mark: 'sun', who: 'to the top', href: '#top', u: crane, ...spots[2] },
 ];
 function draw(first) {
+  if (!innerWidth) return; // a window with no size yet: the resize event draws it later
   scene($('#top'), day, top3, first);
   // My own way here, in boot prints: across on a wide screen, down on a phone.
   const w = $('.path svg'), pw = w.clientWidth, ph = w.clientHeight;
