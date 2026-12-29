@@ -154,7 +154,7 @@ function scene(host, pal, trails, animate) {
   const tall = pal.stars ? deep * 1.9 : H;
 
   const box = host.getBoundingClientRect(), busy = [...a.children].map(e => e.getBoundingClientRect());
-  let pines = '', stars = '', glints = '', shadows = '', near = '', clouds = '', birds = [];
+  let pine0 = null, foxAt = null, pines = '', stars = '', glints = '', shadows = '', near = '', clouds = '', birds = [];
   for (let i = 0; i < W / 6; i++) {
     const x = r() * W, thick = .5 + .5 * Math.sin(x / W * 21 + 1) * Math.sin(x / W * 8), h = (14 + r() * 26) * (.4 + Math.abs(x - sx) / W * 1.5) * (.6 + thick * .8) * (phone ? .8 : 1);
     pines += pine(x, hy + 4 + r() * 6, h, pal.pines[r() < .5 ? 0 : 1]);
@@ -183,8 +183,8 @@ function scene(host, pal, trails, animate) {
   const woods = phone ? [[.9, .55], [.08, .5], [1, .3], [-.02, .28]] : [[.9, .66], [.18, .62], [.94, .5], [.115, .52], [.065, .4], [.985, .32], [.02, .24], [1.005, .12]];
   woods.forEach(([wx, d], i) => {
     const [, y, k] = at(0, d), x = wx * W, h = k * deep * (phone ? 1.05 : 1.4) * (.86 + (i * 7 % 5) * .07);
-    shadows += cast(flatPine, x, y, h, k);
-    near += `<g transform="translate(${f1(x)} ${f1(y)}) scale(${(h / 100).toFixed(3)})"><ellipse cy="1" rx="12" ry="2.6" fill="${pal.crest}"/>${bigPine(i * 97 + 13, pal.tree, x < sx ? 1 : -1)}</g>`;
+    shadows += cast(flatPine, x, y, h, k); if (!i) pine0 = [x, y, h];
+    near += `<g class="tree" transform="translate(${f1(x)} ${f1(y)}) scale(${(h / 100).toFixed(3)})"><ellipse cy="1" rx="12" ry="2.6" fill="${pal.crest}"/>${bigPine(i * 97 + 13, pal.tree, x < sx ? 1 : -1)}</g>`;
   });
   // Low rolls of snow: a bright crest with a cool face turned to us.
   const roll = (n, h, lift, waves, turn) => {
@@ -208,9 +208,9 @@ function scene(host, pal, trails, animate) {
     }
     let steps = spots.map(([x, y, o], i) => print(t.kind, x, y, { ...o, delay: animate ? i * 1.8 / spots.length : null })).reverse().join('');
     if (t.fox) {
-      const [x, y, k] = at(t.u(.44, phone), .44), h = phone ? 54 : 84;
+      const [x, y, k] = at(t.u(.44, phone), .44), h = phone ? 54 : 84; foxAt = [x, y, h];
       shadows += cast(t.fox === 'sit' ? foxBody : sleeper, x, y, h, k * 1.25);
-      steps = `<g${animate ? ' class="step" style="animation-delay:1.8s"' : ''}><g transform="translate(${f1(x)} ${f1(y)}) scale(${h / 100})">${foxes[t.fox]}</g></g>` + steps;
+      steps = `<g${animate ? ' class="step" style="animation-delay:1.8s"' : ''}><g class="fox" transform="translate(${f1(x)} ${f1(y)}) scale(${h / 100})">${foxes[t.fox]}</g></g>` + steps;
     }
     const l = phone ? t.phone : t.label, [x, y, k] = at(t.u(l.at, phone), l.at), w = t.go.length * (phone ? 9.6 : 11);
     // The mark stands left of the label, or on top of it where a phone has no room beside it.
@@ -223,7 +223,7 @@ function scene(host, pal, trails, animate) {
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const back = `<defs>${grad('sky', pal.sky, [0, .6, 1])}${grad('snow', pal.snow, [0, .3, 1])}${grad('haze', [pal.haze, pal.haze])}${glow('halo', pal.stars ? .5 : .95)}${glow('pool', pal.stars ? .5 : .85, pal.pool)}${rolls.map(v => v[0]).join('')}</defs>
     <rect width="${W}" height="${hy + 20}" fill="url(#${id}sky)"/><g fill="#fff">${stars}</g>
-    <circle cx="${sx}" cy="${sy}" r="${sr * (pal.stars ? 3.6 : 5)}" fill="url(#${id}halo)"/><circle cx="${sx}" cy="${sy}" r="${sr}" fill="${pal.orb}"/>`, air = `<g fill="${pal.cloud}" opacity=".62">${clouds}</g><g>${birds.map(() => `<g class="crane"><g>${birdBody}</g></g>`).join('')}</g>`;
+    <circle cx="${sx}" cy="${sy}" r="${sr * (pal.stars ? 3.6 : 5)}" fill="url(#${id}halo)"/><circle class="orb" cx="${sx}" cy="${sy}" r="${sr}" fill="${pal.orb}"/>`, air = `<g fill="${pal.cloud}" opacity=".62">${clouds}</g><g>${birds.map(() => `<g class="crane"><g>${birdBody}</g></g>`).join('')}</g>`;
   // By day the moving sky lies between two still pictures, so only it is redrawn.
   const layers = [...host.querySelectorAll('.sky')];
   layers.forEach((l, i) => { l.setAttribute('viewBox', `0 0 ${W} ${H}`); l.innerHTML = [back, air][i]; });
@@ -237,7 +237,8 @@ function scene(host, pal, trails, animate) {
     flock.clouds = [...host.querySelectorAll('.cloud')].map(g => { const [x, w] = g.dataset.at.split(' ').map(Number); return { g, x, w, W }; });
     fly(flock.now || 0);
   }
-  host.view = { hy, deep, pal };
+  host.view = { hy, deep, pal, W, H, orb: [sx, sy, sr], fox: foxAt, tree: pine0 };
+  host.dispatchEvent(new Event('drawn'));
 }
 
 // The sky moves only while it is on screen, at 30 pictures a second at most.
